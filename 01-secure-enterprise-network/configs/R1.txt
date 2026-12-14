@@ -1,0 +1,45 @@
+! R1 - final configuration (lab passwords redacted)
+! exec mode, run once: crypto key generate rsa modulus 1024
+no ip domain-lookup
+hostname R1
+ip domain-name ccna-lab.com
+enable secret <redacted>
+line console 0
+ password <redacted>
+ login
+ exit
+security passwords min-length 10
+username admin secret <redacted>
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+service password-encryption
+banner motd #Authorized access only!#
+interface g0/0/1
+ description Link to S1 (LAN)
+ ip address 192.168.1.1 255.255.255.0
+ ip nat inside
+ no shutdown
+ exit
+interface g0/0/0
+ description Link to R2
+ ip address 10.67.254.2 255.255.255.252
+ ip ospf hello-interval 30
+ ip nat outside
+ no shutdown
+ exit
+interface lo0
+ ip address 10.52.0.1 255.255.255.248
+ ip ospf network point-to-point
+ exit
+router ospf 1
+ router-id 0.0.0.1
+ network 10.67.254.0 0.0.0.3 area 0
+ network 10.52.0.0 0.0.0.7 area 0
+ passive-interface g0/0/1
+ passive-interface lo0
+ auto-cost reference-bandwidth 1000
+ exit
+access-list 1 permit 192.168.1.0 0.0.0.255
+ip nat inside source list 1 interface g0/0/0 overload

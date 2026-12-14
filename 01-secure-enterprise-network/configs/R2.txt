@@ -1,0 +1,53 @@
+! R2 - final configuration (lab passwords redacted)
+! exec mode, run once: crypto key generate rsa modulus 1024
+no ip domain-lookup
+hostname R2
+ip domain-name ccna-lab.com
+enable secret <redacted>
+line console 0
+ password <redacted>
+ login
+ exit
+security passwords min-length 10
+username admin secret <redacted>
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+service password-encryption
+banner motd #Authorized access only!#
+ip http secure-server
+interface g0/0/1
+ description Link to S2 (LAN)
+ ip address 10.67.1.1 255.255.255.0
+ no shutdown
+ exit
+interface g0/0/0
+ description Link to R1
+ ip address 10.67.254.1 255.255.255.252
+ ip ospf hello-interval 30
+ ip ospf priority 50
+ ip access-group R2-SECURITY in
+ no shutdown
+ exit
+interface lo0
+ ip address 209.165.201.1 255.255.255.224
+ exit
+ip route 0.0.0.0 0.0.0.0 loopback 0
+router ospf 1
+ router-id 0.0.0.2
+ network 10.67.254.0 0.0.0.3 area 0
+ network 10.67.1.0 0.0.0.255 area 0
+ passive-interface g0/0/1
+ passive-interface lo0
+ auto-cost reference-bandwidth 1000
+ default-information originate
+ exit
+ip access-list extended R2-SECURITY
+ permit tcp 10.0.0.0 0.255.255.255 host 209.165.201.1 eq 80
+ permit tcp 10.0.0.0 0.255.255.255 host 209.165.201.1 eq 443
+ deny tcp any host 209.165.201.1 eq 80
+ deny tcp any host 209.165.201.1 eq 443
+ deny tcp any host 209.165.201.1 eq 22
+ permit ip any any
+ exit

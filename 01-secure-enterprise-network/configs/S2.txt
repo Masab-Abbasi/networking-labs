@@ -1,0 +1,25 @@
+! S2 - final configuration (lab passwords redacted)
+! exec mode, run once: crypto key generate rsa modulus 1024
+no ip domain-lookup
+hostname S2
+ip domain-name lab.com
+enable secret <redacted>
+line console 0
+ password <redacted>
+ login
+ exit
+username admin secret <redacted>
+line vty 0 15
+ login local
+ transport input ssh
+ exit
+service password-encryption
+banner motd #Authorized access only!#
+interface range f0/1-4,f0/6-17,f0/19-24,g0/1-2
+ shutdown
+ exit
+interface vlan 1
+ ip address 10.67.1.2 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 10.67.1.1
